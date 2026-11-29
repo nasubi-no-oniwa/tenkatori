@@ -609,7 +609,9 @@ async function ensureNoroshi(force) {
 async function ensureKishu(force) {
   const HR = 3600000, MIN = 60000, DAY = 86400000, JST = 9 * HR, BAND = 160 * MIN, now = Date.now(), d = Math.floor((now + JST) / DAY) * DAY - JST, END = Date.UTC(2026, 10, 30, 14, 59, 59, 999);
   const get = async p => JSON.parse(await api('GET', p, undefined, tok)), FN = globalThis.TK_FNAME;
-  if (now > END) return; const [have0, s] = await Promise.all([get('/tk/kid/' + d + '.json'), get('/tk/s.json')]), have = have0 || {};
+  if (now > END) return; const [have0, s, sd] = await Promise.all([get('/tk/kid/' + d + '.json'), get('/tk/s.json'), get('/tk/schd/' + d + '.json')]), have = have0 || {};
+  // 11/29 なすP：早取りの時間（番・全軍・決戦・決戦地のほうびの1時間）と奇襲の30分は重ねない。ふだんの時間（'-'）の中だけで始めて終わる
+  const hs = (sd && sd.h) || '', xs = (sd && sd.x) || {}, free = t => { const h = Math.floor((t - d) / HR); return h >= 0 && h < 24 && hs[h] === '-' && !xs[h]; };
   if (Object.keys(have).length && !force) { console.log('今日の奇襲：もう決まっています（' + Object.keys(have).length + '回）'); return; }
   if (!s || !s.mg || (s.end && s.end.k !== 'half')) { console.log('今日の奇襲：三つ巴の前か、終わったあとなので、なし'); return; }
   const arm = Object.keys(s.mg).filter(L => s.mg[L] === L), pairs = []; for (const f of arm) for (const g of arm) if (f !== g) pairs.push([f, g]);
@@ -622,7 +624,10 @@ async function ensureKishu(force) {
   for (let b = 0; b < 9; b++) {
     if (have[b]) { last = have[b].f + have[b].g; if (have[b].a <= now) continue; }
     const lo = Math.max(d + b * BAND, Math.ceil((now + 20 * MIN) / (5 * MIN)) * 5 * MIN), hi = Math.min(d + (b + 1) * BAND - 30 * MIN, END - 30 * MIN); if (lo > hi) continue;
-    const a = lo + Math.floor(Math.random() * ((hi - lo) / (5 * MIN) + 1)) * 5 * MIN;
+    const ok = []; for (let t = lo; t <= hi; t += 5 * MIN) if (free(t) && free(t + 30 * MIN - 1)) ok.push(t);
+    if (!ok.length) { if (have[b]) { w['kid/' + d + '/' + b] = null; w['ki/' + have[b].a] = null; } continue; }   // この枠にふだんの時間がなければ、奇襲はなし
+    const a = ok[Math.floor(Math.random() * ok.length)];
+    if (have[b] && have[b].a !== a) w['ki/' + have[b].a] = null;   // 組みなおした前の時刻は消す
     const cand = pairs.filter(p => p.join('') !== last), [f, g] = catchup && (b === 3 || b === 7) ? [small, big] : cand[Math.floor(Math.random() * cand.length)]; last = f + g;
     w['ki/' + a] = { a, f, g }; w['kid/' + d + '/' + b] = { a, f, g, k: String(a) };   // お知らせは、奇襲の30分だけ遊ぶ画面が軍議の一番上に出す（11/26）
     out.push(new Date(a + JST).toISOString().slice(11, 16) + ' ' + FN(f) + '→' + FN(g));
