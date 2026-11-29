@@ -319,6 +319,18 @@ else if (op === 'launch' || op === 'reset') {
     last[e.u] = e.t;
   }
   for (const [k, x] of Object.entries(st)) console.log(FN(k[0]) + '軍・' + k.slice(1) + 'の時間：続けて取った ' + x.n + '回／ふつうより短い間隔（下剋上の効果） ' + x.fast + '回／一番短い間隔 ' + Math.round(x.min / 1000) + '秒');
+} else if (op === 'addslot') {
+  // 早取りの番を足す（11/29）。q：軍（i）、h：明日の時刻（14,18 のように時。空なら一覧だけ）。ふだんの時間（'-'）で、決戦地のほうびのない時間だけ
+  const HR = 3600000, DAY = 86400000, JST = 9 * HR, d = Math.floor((Date.now() + JST) / DAY) * DAY - JST + DAY, get = async p => JSON.parse(await api('GET', p, undefined, tok));
+  const L = (process.argv[3] || '').trim(), hrs = (process.argv[4] || '').trim().split(',').filter(Boolean).map(Number), sd = await get('/tk/schd/' + d + '.json');
+  if (!sd || !sd.h) { console.log('明日の時間割がまだありません'); process.exit(1); }
+  const xs = sd.x || {}, h = sd.h.split('');
+  console.log('明日の時間割：' + sd.h + '　ふだんの時間：' + h.map((c, i) => c === '-' && !xs[i] ? i : null).filter(v => v !== null).join(','));
+  if (!/^[a-t]$/.test(L) || !hrs.length) process.exit(0);
+  const w = {};
+  for (const k of hrs) { if (h[k] !== '-' || xs[k]) { console.log(k + '時はふだんの時間ではないので飛ばします'); continue; } h[k] = L; w['sch/' + (d + k * HR)] = { a: d + k * HR, f: L }; }
+  w['schd/' + d + '/h'] = h.join(''); await api('PATCH', '/tk.json', w, tok);
+  console.log('明日の時間割：' + sd.h + ' → ' + h.join(''));
 } else if (op === 'unban') {
   // 止めを外す（11/26）：名前 q（ぴったり同じ名前）・本拠 h で探して、止め済みの人だけ外す。外した人は「止めない人」（banok）に入れ、見回りがまた止めないようにする
   const q = (process.argv[3] || '').trim(), h = (process.argv[4] || '').trim(); if (!q) { console.log('q に名前を入れてください'); process.exit(1); }
