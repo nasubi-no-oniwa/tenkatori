@@ -307,6 +307,18 @@ else if (op === 'launch' || op === 'reset') {
   const id = 'gm' + now.toString(36) + 'p' + Math.random().toString(36).slice(2, 10);
   await api('PATCH', '/tk.json', { ['b/' + room + '/' + id]: { t: now, u: 'gm', n: 'なすP', m, g: true }, ['bp/' + room + '/' + id]: { t: now, u: 'gm', n: 'なすP', m, g: true, x: d + DAY } }, tok);
   console.log('書いてピン止めしました（24時まで）：' + room + '／' + m);
+} else if (op === 'gkcheck') {
+  // 下剋上が効いているかの確かめ（11/29）：今日の下剋上の軍と、早取りの時間に下剋上の間隔（自軍の番は2分未満・全軍の時間は5分未満）で取れた回数
+  const HR = 3600000, DAY = 86400000, JST = 9 * HR, now = Date.now(), d = Math.floor((now + JST) / DAY) * DAY - JST, get = async p => JSON.parse(await api('GET', p, undefined, tok)), FN = globalThis.TK_FNAME;
+  const [G, sd, s] = await Promise.all([get('/tk/gk/' + d + '.json'), get('/tk/schd/' + d + '.json'), get('/tk/s.json')]);
+  console.log('今日の下剋上：' + (G ? FN(G) + '軍' : 'なし') + '／ 時間割：' + (sd && sd.h) + '／ r：' + (sd && sd.r === d ? 'OK' : String(sd && sd.r)) + '／ 半分の時間：' + JSON.stringify(s.hv || null));
+  const lg = Object.values((await get('/tk/log.json?orderBy="t"&startAt=' + d)) || {}).filter(e => e && e.y === 't').sort((a, b) => a.t - b.t), last = {}, st = {};
+  for (const e of lg) {
+    const h = Math.floor((e.t - d) / HR), c = sd && sd.h ? sd.h[h] : '', kind = c === e.f ? '番' : c === '*' ? '全軍' : c === '!' ? '決戦' : '';
+    if (kind && last[e.u] && last[e.u] >= d + h * HR) { const iv = e.t - last[e.u], k = e.f + kind, x = st[k] = st[k] || { n: 0, fast: 0, min: 1e12 }; x.n++; x.min = Math.min(x.min, iv); if ((kind === '全軍' && iv < 300000) || (kind !== '全軍' && iv < 120000)) x.fast++; }
+    last[e.u] = e.t;
+  }
+  for (const [k, x] of Object.entries(st)) console.log(FN(k[0]) + '軍・' + k.slice(1) + 'の時間：続けて取った ' + x.n + '回／ふつうより短い間隔（下剋上の効果） ' + x.fast + '回／一番短い間隔 ' + Math.round(x.min / 1000) + '秒');
 } else if (op === 'unban') {
   // 止めを外す（11/26）：名前 q（ぴったり同じ名前）・本拠 h で探して、止め済みの人だけ外す。外した人は「止めない人」（banok）に入れ、見回りがまた止めないようにする
   const q = (process.argv[3] || '').trim(), h = (process.argv[4] || '').trim(); if (!q) { console.log('q に名前を入れてください'); process.exit(1); }
