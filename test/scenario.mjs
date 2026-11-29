@@ -248,9 +248,12 @@ export async function run(drv, log = console.log) {
     const pr = (u, f, n, h) => drv.update({ ['pred/' + u]: { f, t: SV, n, h } }, u);
     await no(pr(X, 'b', '決戦', 'a'), '軍でない家は予想できない');
     await no(pr(X, 'a', 'にせ', 'a'), '自分の名前でなければ予想できない');
+    if (drv.real && Date.now() >= Date.UTC(2026, 10, 29, 15)) await no(pr(X, 'a', '決戦', 'a'), '予想の締め切り（11/30 0時）のあとは予想できない');   // 本物のデータベースは本当の時刻で動くので、締め切りのあとは受け付けない（11/30）
+    else {
     await yes(pr(X, 'a', '決戦', 'a'), '軍を1つ予想できる');
     await no(pr(X, 'c', '決戦', 'a'), '予想は1回だけ');
     ok((await drv.read('pred/' + X, X)).ok && !(await drv.read('pred/' + X, Y)).ok, '予想は本人にしか読めない');
+    }
     await drv.admin({ 's/mg': null, ['pred/' + X]: null });
   }
   log('6i) 奇襲（30分間、仕掛けた軍は仕掛けられた軍のマスだけ1分で取れる。知らされるのはその2軍だけ）');
