@@ -270,6 +270,12 @@ else if (op === 'launch' || op === 'reset') {
   const L = (process.argv[3] || '').trim(); if (!/^[a-t]$/.test(L)) { console.log('q に軍の記号'); process.exit(1); }
   await api('PATCH', '/tk.json', { 's/end': { f: L, t: Date.UTC(2026, 10, 30, 14, 59, 59, 999), k: 'gm' }, 's/av': Date.now() }, tok);
   console.log('天下人：' + globalThis.TK_FNAME(L) + '軍');
+} else if (op === 'endcheck') {
+  // 終戦の確かめ（12/1）：天下人の印・終戦のピン・エンドロールの元・各軍議のピン
+  const get = async p => JSON.parse(await api('GET', p, undefined, tok)), FN = globalThis.TK_FNAME;
+  const [s, fin, rp] = await Promise.all([get('/tk/s.json'), get('/tk/rp/fin.json'), get('/tk/rp.json?shallow=true')]);
+  console.log('ENDCHK end=' + JSON.stringify(s.end || null).replace(/[{}]/g, ' ') + ' epin=' + (s.epin ? new Date(s.epin + 9 * 3600000).toISOString().slice(11, 19) : 'なし') + ' fin=' + fin + ' rp=' + Object.keys(rp || {}).join(','));
+  for (const room of pinRooms(s)) { const v = (await get('/tk/bp/' + room + '.json')) || {}; console.log('ENDCHK ピン ' + room + '：' + Object.values(v).map(e => String(e.m).slice(0, 40)).join(' ／ ')); }
 } else if (op === 'endpins') {
   // 終戦のピンを手で入れなおす（q に go）
   if ((process.argv[3] || '').trim() === 'go') await endPins(); else console.log('q に go と入れると、ピンを2つだけにします');
