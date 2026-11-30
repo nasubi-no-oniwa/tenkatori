@@ -265,6 +265,11 @@ else if (op === 'launch' || op === 'reset') {
   if (Object.keys(w).length) await api('PATCH', '/tk.json', w, tok);
   // 終戦のあと（11/30 23:59 すぎ）：軍議のピンを「天下を取った軍」と「軍議が閉じる時刻」の2つだけにする（1回だけ。11/30 なすP）
   if (Date.now() > Date.UTC(2026, 10, 30, 14, 59, 59, 999) && !(await get('/tk/s/epin.json'))) await endPins();
+} else if (op === 'setwin') {
+  // 天下人を決める（12/1 なすP：安土城を最も多く押さえた軍）。q：軍の記号（n）。終わりの画面・エンドロール・予想の当たりがこの軍になる
+  const L = (process.argv[3] || '').trim(); if (!/^[a-t]$/.test(L)) { console.log('q に軍の記号'); process.exit(1); }
+  await api('PATCH', '/tk.json', { 's/end': { f: L, t: Date.UTC(2026, 10, 30, 14, 59, 59, 999), k: 'gm' }, 's/av': Date.now() }, tok);
+  console.log('天下人：' + globalThis.TK_FNAME(L) + '軍');
 } else if (op === 'endpins') {
   // 終戦のピンを手で入れなおす（q に go）
   if ((process.argv[3] || '').trim() === 'go') await endPins(); else console.log('q に go と入れると、ピンを2つだけにします');
@@ -560,7 +565,7 @@ async function revertIds(ids, u, ban, logo, c0) {
 async function endPins() {
   const get = async p => JSON.parse(await api('GET', p, undefined, tok)), FN = globalThis.TK_FNAME, now = Date.now();
   const [s, c0] = await Promise.all([get('/tk/s.json'), get('/tk/c.json')]), cur = Array.isArray(c0) ? c0 : Object.assign([], c0);
-  let win = s.end && s.end.k !== 'half' ? s.end.f : '', how = 'day';
+  let win = s.end && s.end.k !== 'half' ? s.end.f : '', how = s.end && s.end.k === 'gm' ? 'most' : 'day';
   const az = MAP.lm.find(l => l.id === 'azuchi');
   if (!win && az) { const o = cur[az.c[0]]; if (o && o !== 'w' && az.c.every(i => cur[i] === o)) { win = o; how = 'all'; } }
   if (!win && az) { const cnt = {}; for (const i of az.c) { const L = cur[i]; if (L && L !== 'w') cnt[L] = (cnt[L] || 0) + 1; } const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]); if (top[0] && !(top[1] && cnt[top[1]] === cnt[top[0]])) { win = top[0]; how = 'most'; } }
