@@ -378,6 +378,9 @@ else if (op === 'launch' || op === 'reset') {
   await api('PATCH', '/tk.json', w, tok); console.log('狼煙を止めました（消した書きこみ：' + (Object.keys(w).length - 2) + '件）');
 } else if (op === 'noroshi') {
   await ensureNoroshi(true);
+} else if (op === 'pvdata') {
+  // PV用：今までのマスの動き（1時間ごと）を書き出すだけ（保存しない）
+  await buildReplay(JSON.parse(await api('GET', '/tk/s.json', undefined, tok)), true);
 } else if (op === 'replay') {
   // エンドロールの元を、いまの記録で作る（試し・作りなおし）
   await buildReplay(JSON.parse(await api('GET', '/tk/s.json', undefined, tok)));
@@ -552,7 +555,7 @@ function pinRooms(s) { const mg = (s && s.mg) || null; return ['all', ...(mg ? '
 
 // エンドロールの元（11/25）：開戦から終わりまでの地図の移り変わりを1時間ごとのコマにし、マスを多く取った人と合わせて rp に置く
 //  コマ：前のコマから変わったマスだけを「マス番号（36進3けた）＋持ち主1文字」で並べる。三つ巴の切りかえ（mt）は控え（tkbak）の地図を軍にまとめて入れる
-async function buildReplay(s) {
+async function buildReplay(s, dump) {   // dump：保存せずに書き出すだけ（PV用、11/30）
   const HR = 3600000, get = async p => JSON.parse(await api('GET', p, undefined, tok));
   const [lg0, c0, ban, u] = await Promise.all([get('/tk/log.json'), get('/tk/c.json'), get('/tk/ban.json'), get('/tk/u.json')]);
   const lg = Object.values(lg0 || {}).filter(e => e && e.y === 't' && e.c != null && typeof e.t === 'number').sort((a, b) => a.t - b.t);
@@ -586,6 +589,7 @@ async function buildReplay(s) {
   const pr = (await get('/tk/pred.json')) || {}, hit = Object.values(pr).filter(x => x && x.f === win).sort((a, b) => a.t - b.t);
   const pred = { w: win, n: hit.length, all: Object.keys(pr).length, names: hit.slice(0, 50).map(x => [x.n, x.h]) };
   const rp = { t0, hr: HR, nf: nF, mi, f: frames.join('|'), top, pred, at: Date.now(), ver: 1 };
+  if (dump) { console.log('RPJSON ' + JSON.stringify({ t0, hr: HR, nf: nF, mi, f: rp.f, n: s.n })); return; }
   await api('PUT', '/tk/rp.json', rp, tok);
   console.log('エンドロールの元を作りました：' + nF + 'コマ（' + new Date(t0 + 9 * HR).toISOString().slice(0, 16) + '〜）・三つ巴は' + mi + 'コマ目・' + rp.f.length + '文字・上位' + top.length + '人（1位 ' + (top[0] || []).join(' ') + '）');
 }
