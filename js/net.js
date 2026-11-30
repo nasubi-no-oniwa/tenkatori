@@ -275,7 +275,7 @@
     applyLog(list); if (list.length) saveCells(); return list;
   };
   // 読みなおしの間隔（秒）。管理画面で変えられる（人が増えて通信が多くなったら、長くする）
-  N.pollSec = () => Math.max(20, Math.min(600, +(N.s && N.s.pi) || 30));
+  N.pollSec = () => N.now() >= Date.UTC(2026, 10, 30, 9) ? 10 : Math.max(20, Math.min(600, +(N.s && N.s.pi) || 30));   // 11/30 18時から最後まで：取り合いが激しいので10秒ごと（なすP）
   N.recent = async function (n) { if (N.fake) return FK.log.slice(-n); return sorted(await rest('log', { orderBy: 't', limitToLast: n || 40 })); };
   // 時計合わせ（データベースの時計とのずれ）と、開いている印
   N.ping = async function () {
