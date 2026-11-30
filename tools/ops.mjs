@@ -625,7 +625,7 @@ async function buildReplay(s, dump) {   // dump：保存せずに書き出すだ
   const pr = (await get('/tk/pred.json')) || {}, hit = Object.values(pr).filter(x => x && x.f === win).sort((a, b) => a.t - b.t);
   const pred = { w: win, n: hit.length, all: Object.keys(pr).length, names: hit.slice(0, 50).map(x => [x.n, x.h]) };
   const rp = { t0, hr: HR, nf: nF, mi, f: frames.join('|'), top, pred, at: Date.now(), ver: 1 };
-  if (dump) { console.log('RPJSON ' + JSON.stringify({ t0, hr: HR, nf: nF, mi, f: rp.f, n: s.n })); return; }
+  if (dump) { console.log('RPJSON ' + JSON.stringify({ t0, hr: HR, nf: nF, mi, f: rp.f, n: s.n, top: top.slice(0, 3), pn: pred.n, pall: pred.all })); return; }
   await api('PUT', '/tk/rp.json', rp, tok);
   console.log('エンドロールの元を作りました：' + nF + 'コマ（' + new Date(t0 + 9 * HR).toISOString().slice(0, 16) + '〜）・三つ巴は' + mi + 'コマ目・' + rp.f.length + '文字・上位' + top.length + '人（1位 ' + (top[0] || []).join(' ') + '）');
 }
