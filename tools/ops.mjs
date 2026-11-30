@@ -258,11 +258,16 @@ else if (op === 'launch' || op === 'reset') {
     if (ended) { const rp = await get('/tk/rp/fin.json'); if (!rp) { if (Object.keys(w).length) { await api('PATCH', '/tk.json', w, tok); for (const k in w) delete w[k]; }
       const s2 = await get('/tk/s.json'); await buildReplay(s2); await api('PUT', '/tk/rp/fin.json', true, tok); } } }
   // 一番槍のピン止めを、今日の分に入れかえる（全体と3軍の軍議）
-  if (w['s/ich'] && w['s/ich'].u) {
+  if (w['s/ich'] && w['s/ich'].u && Date.now() <= Date.UTC(2026, 10, 30, 14, 59, 59, 999)) {   // 終戦のあとは一番槍のピンを出さない
     const ich = w['s/ich'], m = `お知らせ：きのうの一番槍は「${ich.n}」（${FN(ich.f)}軍）！ 1日で${ich.c}マスを取った。本日一日、名前に「一番槍」がつく。`;
     for (const room of pinRooms(s)) { const v = (await get('/tk/bp/' + room + '.json?shallow=true')) || {}; for (const i of Object.keys(v)) if (i.startsWith('ich')) w['bp/' + room + '/' + i] = null; w['bp/' + room + '/ich' + d] = { t: now + 1, n: 'なすP', m, g: true }; }
   }
   if (Object.keys(w).length) await api('PATCH', '/tk.json', w, tok);
+  // 終戦のあと（11/30 23:59 すぎ）：軍議のピンを「天下を取った軍」と「軍議が閉じる時刻」の2つだけにする（1回だけ。11/30 なすP）
+  if (Date.now() > Date.UTC(2026, 10, 30, 14, 59, 59, 999) && !(await get('/tk/s/epin.json'))) await endPins();
+} else if (op === 'endpins') {
+  // 終戦のピンを手で入れなおす（q に go）
+  if ((process.argv[3] || '').trim() === 'go') await endPins(); else console.log('q に go と入れると、ピンを2つだけにします');
 } else if (op === 'final') {
   // 最終決戦と安土城（11/26）：11/30 の21〜23時を '!'（全軍2分）にし、その時間の番は20時へ移す。11/30 の決戦地を安土城にする
   const HR = 3600000, d = Date.UTC(2026, 10, 29, 15), get = async p => JSON.parse(await api('GET', p, undefined, tok));
@@ -551,6 +556,26 @@ async function revertIds(ids, u, ban, logo, c0) {
 }
 
 // ピン止めを置く板：全体と、軍の軍議（三つ巴のあと）
+// 終戦のピン（11/30）：天下を取った軍（4000マス → 安土城を全部 → 安土城のマスが一番多い軍 → 並んだら天下太平）と、軍議が閉じる時刻。ほかのピンは全部消す
+async function endPins() {
+  const get = async p => JSON.parse(await api('GET', p, undefined, tok)), FN = globalThis.TK_FNAME, now = Date.now();
+  const [s, c0] = await Promise.all([get('/tk/s.json'), get('/tk/c.json')]), cur = Array.isArray(c0) ? c0 : Object.assign([], c0);
+  let win = s.end && s.end.k !== 'half' ? s.end.f : '', how = 'day';
+  const az = MAP.lm.find(l => l.id === 'azuchi');
+  if (!win && az) { const o = cur[az.c[0]]; if (o && o !== 'w' && az.c.every(i => cur[i] === o)) { win = o; how = 'all'; } }
+  if (!win && az) { const cnt = {}; for (const i of az.c) { const L = cur[i]; if (L && L !== 'w') cnt[L] = (cnt[L] || 0) + 1; } const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]); if (top[0] && !(top[1] && cnt[top[1]] === cnt[top[0]])) { win = top[0]; how = 'most'; } }
+  const m1 = !win ? '【天下太平】11月30日23時59分、どの軍も安土城を押さえきれず、天下は太平となった。15日間の国盗り、これにて終戦。遊んでくれて、ありがとう！'
+    : how === 'day' ? `【天下統一】${FN(win)}軍が4000マスを治め、天下統一を果たした！ 15日間の国盗り、これにて終戦。遊んでくれて、ありがとう！`
+    : how === 'all' ? `【天下人】11月30日23時59分、安土城を押さえた${FN(win)}軍が天下人となった！ 15日間の国盗り、これにて終戦。遊んでくれて、ありがとう！`
+    : `【天下人】11月30日23時59分、安土城のマスを最も多く押さえた${FN(win)}軍が天下人となった！ 15日間の国盗り、これにて終戦。遊んでくれて、ありがとう！`;
+  const m2 = '【お知らせ】軍議（この掲示板）は12月1日23時59分に閉じる。それまでは書きこめる。閉じたあとも、読むことはできる。';
+  const w = {};
+  for (const room of ['all', ...'abcdefghijklmnopqrst']) { const v = (await get('/tk/bp/' + room + '.json?shallow=true')) || {}; for (const i of Object.keys(v)) w['bp/' + room + '/' + i] = null; }
+  for (const room of pinRooms(s)) { w['bp/' + room + '/end1'] = { t: now + 2, u: 'gm', n: 'なすP', m: m1, g: true }; w['bp/' + room + '/end2'] = { t: now + 1, u: 'gm', n: 'なすP', m: m2, g: true }; }
+  w['b/all/gm' + now.toString(36) + 'end'] = { t: now, u: 'gm', n: 'なすP', m: m1, g: true };
+  w['s/epin'] = now;
+  await api('PATCH', '/tk.json', w, tok); console.log('終戦のピン：' + m1 + '／' + m2 + '（' + pinRooms(s).join(',') + '）');
+}
 function pinRooms(s) { const mg = (s && s.mg) || null; return ['all', ...(mg ? 'abcdefghijklmnopqrst'.split('').filter(L => mg[L] === L) : [])]; }
 
 // エンドロールの元（11/25）：開戦から終わりまでの地図の移り変わりを1時間ごとのコマにし、マスを多く取った人と合わせて rp に置く
