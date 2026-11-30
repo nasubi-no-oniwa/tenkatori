@@ -164,6 +164,8 @@
     en_yoriki: ['天下一の与力：{name}の家（{n}マス）', 'Greatest Ally of the Realm: house of {name} ({n} tiles)', '天下第一與力：{name}家（{n}格）', '천하제일 요리키: {name} 가문 ({n}칸)'],
     how11: ['三つ巴：11月24日23時59分、マスの多い上位3家が「軍」になり、ほかの家は城の近い軍に与力として合流しました。家と家紋はそのまま、軍の陣地を足場に戦えます。寝返りはできません。早取りは各軍1日2回。', 'Three-way war: at 23:59 on Nov 24 the three largest houses became armies, and every other house joined the nearest one as an ally. Your house and crest stay the same and you fight from your army\'s land. Defecting is no longer possible. Each army gets two rush turns a day.', '三分天下：11月24日23點59分，格數最多的前3家成為「軍」，其他家族以與力身分併入城最近的軍。家族與家紋不變，以軍的領地為據點作戰。不能倒戈。每軍每天有2次搶攻時段。', '삼파전: 11월 24일 23시 59분, 칸이 많은 상위 3가문이 "군"이 되고 다른 가문은 성이 가까운 군에 요리키로 합류했습니다. 가문과 가문 문장은 그대로, 군의 영지를 발판으로 싸웁니다. 배신은 불가. 속공은 각 군 하루 2번.'],
     // エンドロール（11/25）
+    roll_wait: ['エンドロール作成中… あと{n}秒', 'Making the end credits… {n}s left', '片尾製作中… 還有{n}秒', '엔딩 크레딧 제작 중… {n}초 남음'],
+    roll_soon: ['エンドロール作成中… まもなく完成', 'Making the end credits… almost done', '片尾製作中… 即將完成', '엔딩 크레딧 제작 중… 곧 완성'],
     roll_btn: ['エンドロールを見る', 'Watch the end credits', '觀看片尾', '엔딩 크레딧 보기'], roll_skip: ['とばす', 'Skip', '略過', '건너뛰기'],
     roll_date: ['{m}月{d}日 {h}時', '{m}/{d} {h}:00', '{m}月{d}日 {h}點', '{m}월 {d}일 {h}시'], roll_mitsu: ['三つ巴', 'Three-way war', '三分天下', '삼파전'],
     roll_win: ['天下人', 'Ruler of the realm', '天下人', '천하인'], roll_armies: ['三つ巴の三軍', 'The three armies', '三分天下的三軍', '삼파전의 세 군'],

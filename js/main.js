@@ -452,7 +452,13 @@
     enCanvas = await card({ f: peace ? null : f, title: peace ? t('en_peace_t') : half ? t('en_title') : t('t_ended'), sub: peace ? [t('en_peace')] : [t(enKey, { name: names }), t('cells', { n: N.s.n[f.L] || 0 })], big: 76 });
     ev('end_view');
     // エンドロール：元ができていればボタンを出し、はじめて終わりの画面を見たときは一度だけ自動で流す
-    N.loadReplay().then(rp => { if (!rp) return; rollRp = rp; $('enRoll').hidden = false; if (!N.store('tk_roll') || /[?&]roll=1/.test(location.search)) { N.store('tk_roll', 1); setTimeout(playRoll, 2200); } }).catch(() => { });
+    // 11/30：エンドロールの元ができるまでは「エンドロール作成中… あと○秒」と出し、15秒ごとに読みなおす（0:01ごろ自動で作る。できあがりの見込みは0:03）
+    const ETA = Math.max(Date.UTC(2026, 10, 30, 15, 3), (N.s.end && +N.s.end.t > 0 ? +N.s.end.t + 180000 : 0)), B = $('enRoll');
+    let lastTry = 0; clearInterval(checkEnd.wt);
+    const ready = rp => { clearInterval(checkEnd.wt); rollRp = rp; B.disabled = false; B.textContent = t('roll_btn'); B.hidden = false; if (!N.store('tk_roll') || /[?&]roll=1/.test(location.search)) { N.store('tk_roll', 1); setTimeout(playRoll, 2200); } };
+    const step = () => { const n = Math.ceil((ETA - N.now()) / 1000); B.hidden = false; B.disabled = true; B.textContent = n > 0 ? t('roll_wait', { n }) : t('roll_soon');
+      if (Date.now() - lastTry >= 15000) { lastTry = Date.now(); N.loadReplay().then(rp => { if (rp) ready(rp); }).catch(() => { }); } };
+    N.loadReplay().then(rp => { if (rp) ready(rp); else { lastTry = Date.now(); step(); checkEnd.wt = setInterval(step, 1000); } }).catch(() => { step(); checkEnd.wt = setInterval(step, 1000); });
   }
   // ---------- エンドロール（11/25）：地図の移り変わりを約60秒で早送り → 名前を流す ----------
   let rollRp = null, rollOn = false;
