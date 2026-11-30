@@ -111,7 +111,8 @@ tk.k = { '.read': false, '.write': false };
   // 早取り（11/17）：sch/{1時間の始まり} = { a：始まりの時刻, f：番の武将（* は全陣営） }。番の陣営は2分、全陣営の時間は5分で1マス
   const Q = "newData.parent().child('q').val()", S = `root.child('tk/sch/' + ${Q})`;
   // 下剋上（11/27から）：gk/{その日の0時}＝その日の下剋上の軍。その軍は早取りが半分（2分→1分・5分→2分半）。その日かは qd（今日の0時）で確かめる
-  const GK = `(newData.parent().child('qd').isString() && root.child('tk/gk/' + newData.parent().child('qd').val()).val() === newData.parent().child('f').val()`
+  // 11/30 なすP：下剋上は22時（日本時間）まで。そこからは全軍2分
+  const GK = `(now < ${Date.UTC(2026, 10, 30, 13)} && newData.parent().child('qd').isString() && root.child('tk/gk/' + newData.parent().child('qd').val()).val() === newData.parent().child('f').val()`
     + ` && root.child('tk/schd/' + newData.parent().child('qd').val() + '/r').val() <= now && now < root.child('tk/schd/' + newData.parent().child('qd').val() + '/r').val() + 86400000)`;
   const FAST = `(newData.parent().child('q').isString() && ${S}.child('a').isNumber() && now >= ${S}.child('a').val() && now < ${S}.child('a').val() + 3600000`
     + ` && (((${S}.child('f').val() === newData.parent().child('f').val() || ${S}.child('f2').val() === newData.parent().child('f').val()) && (now - data.val() >= ${FASTT} || (${GK} && now - data.val() >= ${FASTT / 2})))`

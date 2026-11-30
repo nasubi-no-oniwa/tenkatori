@@ -193,7 +193,7 @@ export async function run(drv, log = console.log) {
     ok(!(await drv.read('gk/' + DG, Y)).ok, 'ほかの軍の人は、どの軍が下剋上か読めない');
     await no(drv.update({ ['gk/' + DG]: 'b' }, Y), '下剋上の軍は書きかえられない');
     await yes(tg(X), 'Xが1マス取る'); await yes(tg(Y), 'Yも1マス取る');
-    if (drv.advance) {
+    if (drv.advance && Date.now() < Date.UTC(2026, 10, 30, 13) - 1800000) {   // 下剋上は11/30 22時まで（そのあとは試さない）
       await drv.advance(60 * 1000 + 500);
       await no(tg(X, K4), '下剋上でも、今日の日付（qd）なしでは1分では取れない');
       await yes(tg(X, K4, DG), '下剋上の軍は、自軍の番に1分で次が取れる');

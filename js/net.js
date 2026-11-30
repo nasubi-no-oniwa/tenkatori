@@ -159,7 +159,8 @@
     if (!N.me || !N.uid()) return; let v = null; try { v = await rest('gk/' + d, null, true); } catch (e) { }
     N.gk[d] = v === N.me.f ? v : '';
   };
-  N.isGk = (f, t) => { const d = N.dayStart(t); if (N.gk[d] === undefined && N.me && !N.isGk.busy) { N.isGk.busy = 1; N.loadGk(d).finally(() => { N.isGk.busy = 0; }); }   // 11/28：名簿より先に時間割を読んだとき、下剋上を読みそびれていた
+  N.isGk = (f, t) => { if ((t == null ? N.now() : t) >= Date.UTC(2026, 10, 30, 13)) return false;   // 11/30：下剋上は22時まで
+    const d = N.dayStart(t); if (N.gk[d] === undefined && N.me && !N.isGk.busy) { N.isGk.busy = 1; N.loadGk(d).finally(() => { N.isGk.busy = 0; }); }   // 11/28：名簿より先に時間割を読んだとき、下剋上を読みそびれていた
     return !!(f && N.gk[d] && N.gk[d] === f); };
   N.fastFor = (sl, f) => { if (!sl || !f) return 0; const k = N.isGk(f, sl.a) ? 0.5 : 1; return (sl.f === f || sl.f2 === f || sl.f === '!') ? TK.FASTT * k : sl.f === '*' ? TK.ALLT * k : 0; };   // '!'：最終決戦（全軍2分）
   // ---------- 狼煙（11/26から、毎日3回×3か国）：nrd/{その日の0時}/{0〜2} は上がってから読める。上がって30分、その国のマスは全軍1分 ----------
