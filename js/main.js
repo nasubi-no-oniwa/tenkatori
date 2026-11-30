@@ -105,6 +105,7 @@
     $('tClock').textContent = ended ? t('t_ended') : prep ? t('prep') + '　' + t('prep_note') : t('t_until', { t: TK.dur(TK.END - N.now()) });
     $('bStart').textContent = ended ? t('en_map') : prep ? t('prep') : N.me ? t('cont') : t('start');
     $('bStart').disabled = prep && !N.me; $('bWatch').hidden = (!!N.me && !prep) || ended;
+    $('bRoll').hidden = !ended; $('bRoll').textContent = t('roll_btn');   // 12/1：終戦のあとは、タイトルからもエンドロールを見られる
     const pin = N.s && N.s.pin; $('tPin').hidden = !pin; if (pin) $('tPin').innerHTML = '<b>' + esc(t('notice')) + '</b>' + esc(pin);
   }
 
@@ -455,7 +456,7 @@
     // 11/30：エンドロールの元ができるまでは「エンドロール作成中… あと○秒」と出し、15秒ごとに読みなおす（0:01ごろ自動で作る。できあがりの見込みは0:03）
     const ETA = Math.max(Date.UTC(2026, 10, 30, 15, 3), (N.s.end && +N.s.end.t > 0 ? +N.s.end.t + 180000 : 0)), B = $('enRoll');
     let lastTry = 0; clearInterval(checkEnd.wt);
-    const ready = rp => { clearInterval(checkEnd.wt); rollRp = rp; B.disabled = false; B.textContent = t('roll_btn'); B.hidden = false; if (!N.store('tk_roll') || /[?&]roll=1/.test(location.search)) { N.store('tk_roll', 1); setTimeout(playRoll, 2200); } };
+    const ready = rp => { clearInterval(checkEnd.wt); rollRp = rp; B.disabled = false; B.textContent = t('roll_btn'); B.hidden = false; if (checkEnd.want || !N.store('tk_roll') || /[?&]roll=1/.test(location.search)) { checkEnd.want = false; N.store('tk_roll', 1); setTimeout(playRoll, 2200); } };
     const step = () => { const n = Math.ceil((ETA - N.now()) / 1000); B.hidden = false; B.disabled = true; B.textContent = n > 0 ? t('roll_wait', { n }) : t('roll_soon');
       if (Date.now() - lastTry >= 15000) { lastTry = Date.now(); N.loadReplay().then(rp => { if (rp) ready(rp); }).catch(() => { }); } };
     N.loadReplay().then(rp => { if (rp) ready(rp); else { lastTry = Date.now(); step(); checkEnd.wt = setInterval(step, 1000); } }).catch(() => { step(); checkEnd.wt = setInterval(step, 1000); });
@@ -614,6 +615,7 @@
   $('tkX').onclick = () => postX(tkText); $('tkXi').onclick = () => tkCanvas && postImg(tkCanvas, tkText, $('tkMsg'), 'tenkatori_take');
   $('enX').onclick = () => postX(endText()); $('enXi').onclick = () => enCanvas && postImg(enCanvas, endText(), $('enMsg'), 'tenkatori_end');
   $('enRoll').onclick = () => playRoll();
+  $('bRoll').onclick = async () => { checkEnd.want = true; await enterGame(); if (rollRp && checkEnd.want) { checkEnd.want = false; setTimeout(playRoll, 600); } };   // タイトルの「エンドロールを見る」
   $('enMap').onclick = () => { $('endscr').hidden = true; $('map').hidden = false; $('game').hidden = false; scene('off'); MP.resize(); MP.fit(); };
   // ダブルタップ・2本指で、ページそのものが大きくならないようにする（地図は自分で広げる）
   let lastTouch = 0;
