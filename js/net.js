@@ -217,10 +217,10 @@
   N.holders = function (cells) { const o = {}; for (const lm of N.LM) o[lm.id] = N.holder(lm, cells); return o; };
   N.KEY = N.LM.find(l => l.id === 'azuchi') || null;        // 天下分け目の城
   N.winners = function () { if (N.endOK() && N.s.end.f) return [N.s.end.f]; if (N.KEY && N.cells) { const h = N.holder(N.KEY); if (h) return [h];
-    // 裏の決まり（11/27 なすP）：安土城を押さえた軍がなければ、安土城のマスを一番多く持っている軍。同じ数なら天下太平（何軍も返す）
+    // 裏の決まり（11/27 庭師）：安土城を押さえた軍がなければ、安土城のマスを一番多く持っている軍。同じ数なら天下太平（何軍も返す）
     const c = {}; for (const i of N.KEY.c) { const L = N.cells[i]; if (L && L !== 'w') c[L] = (c[L] || 0) + 1; } let mx = 0, w = []; for (const [L, n] of Object.entries(c)) { if (n > mx) { mx = n; w = [L]; } else if (n === mx) w.push(L); } if (w.length) return w; }
     let mx = -1, w = []; for (const f of TK.F) { const n = N.s.n[f.L] || 0; if (n > mx) { mx = n; w = [f.L]; } else if (n === mx) w.push(f.L); } return w; };
-  // 天下太平（11/27 なすP）：4000マスも安土城もなく、いちばんマスの多い軍が同じ数で並んだとき（天下人なし）
+  // 天下太平（11/27 庭師）：4000マスも安土城もなく、いちばんマスの多い軍が同じ数で並んだとき（天下人なし）
   N.peace = () => N.ended() && N.winners().length > 1;
   // いちばんマスの少ない武将（寝返れる先。同じ数なら全員）
   N.weakest = function () { let mn = 1e9, w = []; for (const L of N.armies()) { const n = N.s.n[L] || 0; if (n < mn) { mn = n; w = [L]; } else if (n === mn) w.push(L); } return w; };
@@ -276,7 +276,7 @@
     applyLog(list); if (list.length) saveCells(); return list;
   };
   // 読みなおしの間隔（秒）。管理画面で変えられる（人が増えて通信が多くなったら、長くする）
-  N.pollSec = () => N.now() >= Date.UTC(2026, 10, 30, 9) ? 10 : Math.max(20, Math.min(600, +(N.s && N.s.pi) || 30));   // 11/30 18時から最後まで：取り合いが激しいので10秒ごと（なすP）
+  N.pollSec = () => N.now() >= Date.UTC(2026, 10, 30, 9) ? 10 : Math.max(20, Math.min(600, +(N.s && N.s.pi) || 30));   // 11/30 18時から最後まで：取り合いが激しいので10秒ごと（庭師）
   N.recent = async function (n) { if (N.fake) return FK.log.slice(-n); return sorted(await rest('log', { orderBy: 't', limitToLast: n || 40 })); };
   // 時計合わせ（データベースの時計とのずれ）と、開いている印
   N.ping = async function () {
@@ -413,7 +413,7 @@
       }
       FK.save(); return Promise.resolve(null);
     },
-    board(room) { FK.init(); if (!FK.b[room]) FK.b[room] = [{ id: 'x1', t: Date.now() - 3600000, n: '権兵衛', h: room, f: room, m: '北から攻めるのがよさそうです' }, { id: 'x2', t: Date.now() - 600000, n: 'なすP', m: '開戦しました。ご武運を。', g: true }]; return FK.b[room].slice(); },
+    board(room) { FK.init(); if (!FK.b[room]) FK.b[room] = [{ id: 'x1', t: Date.now() - 3600000, n: '権兵衛', h: room, f: room, m: '北から攻めるのがよさそうです' }, { id: 'x2', t: Date.now() - 600000, n: '庭師', m: '開戦しました。ご武運を。', g: true }]; return FK.b[room].slice(); },
     post(room, m) { FK.board(room); FK.b[room].push({ id: pid(), t: Date.now(), n: FK.u.n, h: FK.u.h, f: FK.u.f, m, r: FK.u.r }); },
   };
   FK.day = d => { const h = FK.sched(d), rc = []; while (rc.length < 40) { const i = Math.floor(Math.random() * NC); if (!CASTLE.has(i) && !rc.includes(i)) rc.push(i); } return { h, k: 'sekigahara', rc: rc.join(','), x: {} }; };

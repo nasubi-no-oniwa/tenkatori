@@ -16,17 +16,17 @@ else if (op === 'notice') {
   // お知らせを掲示板に書いてピン止めする（11/24）。q：data/notice/ のファイル名。all の並びのとおり上から出るよう、時刻を1秒ずつずらす
   const nt = JSON.parse(fs.readFileSync('data/notice/' + (process.argv[3] || '').trim() + '.json', 'utf8')), now = Date.now(), w = {};
   const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', id = k => 'gm' + now.toString(36) + k + Array.from({ length: 8 }, () => AZ[Math.floor(Math.random() * 62)]).join('');
-  // del：前に出したなすPのお知らせ（番号が del で始まるもの）を、書きこみもピン止めも消す
+  // del：前に出した庭師のお知らせ（番号が del で始まるもの）を、書きこみもピン止めも消す
   if (nt.del) for (const room of ['all', ...'abcdefghijklmnopqrst']) for (const pre of ['b', 'bp']) {
     const v = JSON.parse(await api('GET', '/tk/' + pre + '/' + room + '.json?shallow=true', undefined, tok)) || {};
     for (const i of Object.keys(v)) if (i.startsWith(nt.del)) w[pre + '/' + room + '/' + i] = null;
   }
-  nt.all.forEach((m, k) => { const i = id(k), e = { t: now - k * 1000, u: 'gm', n: 'なすP', m, g: true }; w['b/all/' + i] = e; if (!nt.nopin) w['bp/all/' + i] = { t: e.t, n: e.n, m, g: true }; });   // nopin：ピン止めしない
-  for (const [L, m] of Object.entries(nt.rooms || {})) { const i = id(L), e = { t: now, u: 'gm', n: 'なすP', m, g: true }; w['b/' + L + '/' + i] = e; w['bp/' + L + '/' + i] = { t: now, n: e.n, m, g: true }; }
-  // edit：すでに出したなすPの書きこみ（全体）のうち、find をふくむものの文を書きかえる（ピン止めの写しも）
+  nt.all.forEach((m, k) => { const i = id(k), e = { t: now - k * 1000, u: 'gm', n: '庭師', m, g: true }; w['b/all/' + i] = e; if (!nt.nopin) w['bp/all/' + i] = { t: e.t, n: e.n, m, g: true }; });   // nopin：ピン止めしない
+  for (const [L, m] of Object.entries(nt.rooms || {})) { const i = id(L), e = { t: now, u: 'gm', n: '庭師', m, g: true }; w['b/' + L + '/' + i] = e; w['bp/' + L + '/' + i] = { t: now, n: e.n, m, g: true }; }
+  // edit：すでに出した庭師の書きこみ（全体）のうち、find をふくむものの文を書きかえる（ピン止めの写しも）
   if (nt.edit) { const [b, bp] = await Promise.all([api('GET', '/tk/b/all.json', undefined, tok), api('GET', '/tk/bp/all.json', undefined, tok)].map(p => p.then(x => JSON.parse(x) || {})));
     for (const ed of nt.edit) for (const [src, pre] of [[b, 'b/all/'], [bp, 'bp/all/']]) for (const [i, e] of Object.entries(src)) if (e && e.g && String(e.m).includes(ed.find)) w[pre + i + '/m'] = ed.m; }
-  // swap：全部の板（全体と20家の軍議）の、なすPの書きこみの中の文字を置きかえる（ピン止めの写しも）
+  // swap：全部の板（全体と20家の軍議）の、庭師の書きこみの中の文字を置きかえる（ピン止めの写しも）
   if (nt.swap) for (const room of ['all', ...'abcdefghijklmnopqrst']) for (const pre of ['b', 'bp']) {
     const v = JSON.parse(await api('GET', '/tk/' + pre + '/' + room + '.json' + (pre === 'b' ? '?orderBy="t"&limitToLast=60' : ''), undefined, tok)) || {};
     for (const [i, e] of Object.entries(v)) if (e && e.g && !w[pre + '/' + room + '/' + i + '/m']) { let m = String(e.m); for (const [x, y] of nt.swap) m = m.split(x).join(y); if (m !== e.m) w[pre + '/' + room + '/' + i + '/m'] = m; }
@@ -75,7 +75,7 @@ else if (op === 'merge') {
   // 「見込み」のピン止めを外し、確定のお知らせを出す
   const bp = (await get('/tk/bp.json')) || {};
   for (const [room, list] of Object.entries(bp)) for (const [i, e] of Object.entries(list || {})) if (e && e.g && /見込み|三つ巴へ|23:5|今夜0時/.test(String(e.m))) w['bp/' + room + '/' + i] = null;
-  const pid = k => 'gm' + now.toString(36) + k + Math.random().toString(36).slice(2, 10), post = (room, k, m, pin) => { const i = pid(k), e = { t: now - k * 1000, u: 'gm', n: 'なすP', m, g: true }; w['b/' + room + '/' + i] = e; if (pin) w['bp/' + room + '/' + i] = { t: e.t, n: e.n, m, g: true }; };
+  const pid = k => 'gm' + now.toString(36) + k + Math.random().toString(36).slice(2, 10), post = (room, k, m, pin) => { const i = pid(k), e = { t: now - k * 1000, u: 'gm', n: '庭師', m, g: true }; w['b/' + room + '/' + i] = e; if (pin) w['bp/' + room + '/' + i] = { t: e.t, n: e.n, m, g: true }; };
   const SN = L => FN(L).replace(/(氏康|元就|昌幸|信長|信玄|謙信|政宗|家康|秀吉|義久|義元|道三|義景|長政|義光|義重|経久|元親|宗麟|隆信)$/, '');
   post('all', 0, '【三つ巴、開戦】天下は三つに割れた！ ' + top.map(T => SN(T) + '軍（' + n2[T] + 'マス）').join('・') + '。ここからは軍と軍の戦い。寝返りはできない。2500マスを取った軍が天下統一！', true);
   post('all', 1, top.map(T => SN(T) + '軍←' + LS.filter(L => mg[L] === T && L !== T).map(SN).join('・')).join('　'), true);
@@ -119,7 +119,7 @@ else if (op === 'launch' || op === 'reset') {
   console.log('掲示板の書きこみ：' + posts.length + '件');
   for (const m of posts) console.log('  [' + m.room + '] ' + new Date(m.t + 9 * 3600000).toISOString().slice(5, 16).replace('T', ' ') + '　' + m.n + '（' + (m.u || '?') + '）：' + String(m.m).slice(0, 100));
   const ask = await get('/tk/ask.json'); const asks = Object.values(ask).filter(a => a && ids.has(a.u));
-  console.log('なすPへの質問・要望：' + asks.length + '件'); for (const a of asks) console.log('  ' + String(a.m).slice(0, 100));
+  console.log('庭師への質問・要望：' + asks.length + '件'); for (const a of asks) console.log('  ' + String(a.m).slice(0, 100));
   const log = await get('/tk/log.json?orderBy="t"&limitToLast=3000'); const takes = Object.values(log).filter(e => e && ids.has(e.u));
   console.log('マスを取った回数（最近の記録の中）：' + takes.length + '回');
   for (const m of posts) { if (!ids.has(m.u) && m.u) ids.add(m.u); }
@@ -213,8 +213,8 @@ else if (op === 'launch' || op === 'reset') {
     const m = !L ? `お知らせ：きのうの決戦地「${nm}」は、24時にどの陣営も押さえきれなかった。`
       : adj ? `お知らせ：きのうの決戦地「${nm}」は${FN(L)}が守りぬいた！ ほうびに、本日の${FN(L)}の早取りの番は2時間（${H(Math.min(mine, e))}〜${H(Math.max(mine, e) + 1)}）。`
         : `お知らせ：きのうの決戦地「${nm}」は${FN(L)}が守りぬいた！ ほうびに、本日の${H(e)}〜${H(e + 1)}も、${FN(L)}は2分で1マス取れる。`;
-    if (e >= 0 || !L) w['b/all/' + pid()] = { t: now, u: 'gm', n: 'なすP', m, g: true };
-    else w['b/all/' + pid()] = { t: now, u: 'gm', n: 'なすP', m: `お知らせ：きのうの決戦地「${nm}」は${FN(L)}が守りぬいた！`, g: true };
+    if (e >= 0 || !L) w['b/all/' + pid()] = { t: now, u: 'gm', n: '庭師', m, g: true };
+    else w['b/all/' + pid()] = { t: now, u: 'gm', n: '庭師', m: `お知らせ：きのうの決戦地「${nm}」は${FN(L)}が守りぬいた！`, g: true };
     console.log('決戦地 ' + nm + '：' + (L ? FN(L) + '（2時間目：' + e + '時）' : 'だれも押さえていない'));
   } else console.log('決戦地：' + (kz ? 'もう出しています' : 'きのうの決戦地がありません'));
   // ③ 一番槍
@@ -224,7 +224,7 @@ else if (op === 'launch' || op === 'reset') {
     if (top) {
       const e = last[top[0]], u = (await get('/tk/u/' + top[0] + '.json')) || {};
       w['s/ich'] = { d, u: top[0], n: u.n || e.n, h: u.h || e.h, f: u.f || e.f, c: top[1] };
-      w['b/all/' + pid() + 'i'] = { t: now + 1, u: 'gm', n: 'なすP', m: `お知らせ：きのうの一番槍は「${u.n || e.n}」（${FN(u.f || e.f)}軍）！ 1日で${top[1]}マスを取った。本日一日、名前に「一番槍」がつく。`, g: true };
+      w['b/all/' + pid() + 'i'] = { t: now + 1, u: 'gm', n: '庭師', m: `お知らせ：きのうの一番槍は「${u.n || e.n}」（${FN(u.f || e.f)}軍）！ 1日で${top[1]}マスを取った。本日一日、名前に「一番槍」がつく。`, g: true };
       console.log('一番槍：' + (u.n || e.n) + ' ' + top[1] + 'マス');
     } else { w['s/ich'] = { d, u: '', c: 0 }; console.log('一番槍：きのうはだれも取っていません'); }
   } else console.log('一番槍：もう出しています');
@@ -246,11 +246,11 @@ else if (op === 'launch' || op === 'reset') {
       const arm = Object.keys(s.mg).filter(L => s.mg[L] === L).sort((a, b) => (n0[a] || 0) - (n0[b] || 0) || ((s.m || {})[a] || 0) - ((s.m || {})[b] || 0));
       const G = arm[0]; w['gk/' + d] = G;
       const gkm = '【下剋上】0時の時点で、当軍は天下で最もマスの少ない軍となった。本日いっぱい、当軍の早取りは1分で1マス、全軍の時間は2分半で1マス。いざ、下剋上！', gid = pid() + 'g';
-      w['b/' + G + '/' + gid] = { t: now + 3, u: 'gm', n: 'なすP', m: gkm, g: true };
-      w['bp/' + G + '/' + gid] = { t: now + 3, u: 'gm', n: 'なすP', m: gkm, g: true, x: d + 86400000 };   // 11/27：ピン止めも（0時まで。x を過ぎると画面に出ない）
+      w['b/' + G + '/' + gid] = { t: now + 3, u: 'gm', n: '庭師', m: gkm, g: true };
+      w['bp/' + G + '/' + gid] = { t: now + 3, u: 'gm', n: '庭師', m: gkm, g: true, x: d + 86400000 };   // 11/27：ピン止めも（0時まで。x を過ぎると画面に出ない）
       console.log('下剋上：' + FN(G) + '軍（24時のマス ' + (n0[G] || 0) + '）');
     }
-    if (win) { w['s/end'] = { f: win, t: d, k: 'day' }; w['b/all/' + pid() + 'w'] = { t: now + 2, u: 'gm', n: 'なすP', m: `お知らせ：24時、${FN(win)}軍が${n0[win]}マスを治め、天下統一を果たした！ 天下取りマース、これにて終戦。`, g: true }; }
+    if (win) { w['s/end'] = { f: win, t: d, k: 'day' }; w['b/all/' + pid() + 'w'] = { t: now + 2, u: 'gm', n: '庭師', m: `お知らせ：24時、${FN(win)}軍が${n0[win]}マスを治め、天下統一を果たした！ 天下取りマース、これにて終戦。`, g: true }; }
   }
   if (s && s.end && s.end.k === 'half' && !w['s/end']) w['s/end'] = null;   // 前の版の画面が書いた2500マスの印は消す
   // 終わっていたら（天下統一か、11/30 23:59 の終戦）、エンドロールの元を作る（まだなら）
@@ -260,13 +260,13 @@ else if (op === 'launch' || op === 'reset') {
   // 一番槍のピン止めを、今日の分に入れかえる（全体と3軍の軍議）
   if (w['s/ich'] && w['s/ich'].u && Date.now() <= Date.UTC(2026, 10, 30, 14, 59, 59, 999)) {   // 終戦のあとは一番槍のピンを出さない
     const ich = w['s/ich'], m = `お知らせ：きのうの一番槍は「${ich.n}」（${FN(ich.f)}軍）！ 1日で${ich.c}マスを取った。本日一日、名前に「一番槍」がつく。`;
-    for (const room of pinRooms(s)) { const v = (await get('/tk/bp/' + room + '.json?shallow=true')) || {}; for (const i of Object.keys(v)) if (i.startsWith('ich')) w['bp/' + room + '/' + i] = null; w['bp/' + room + '/ich' + d] = { t: now + 1, n: 'なすP', m, g: true }; }
+    for (const room of pinRooms(s)) { const v = (await get('/tk/bp/' + room + '.json?shallow=true')) || {}; for (const i of Object.keys(v)) if (i.startsWith('ich')) w['bp/' + room + '/' + i] = null; w['bp/' + room + '/ich' + d] = { t: now + 1, n: '庭師', m, g: true }; }
   }
   if (Object.keys(w).length) await api('PATCH', '/tk.json', w, tok);
-  // 終戦のあと（11/30 23:59 すぎ）：軍議のピンを「天下を取った軍」と「軍議が閉じる時刻」の2つだけにする（1回だけ。11/30 なすP）
+  // 終戦のあと（11/30 23:59 すぎ）：軍議のピンを「天下を取った軍」と「軍議が閉じる時刻」の2つだけにする（1回だけ。11/30 庭師）
   if (Date.now() > Date.UTC(2026, 10, 30, 14, 59, 59, 999) && !(await get('/tk/s/epin.json'))) await endPins();
 } else if (op === 'setwin') {
-  // 天下人を決める（12/1 なすP：安土城を最も多く押さえた軍）。q：軍の記号（n）。終わりの画面・エンドロール・予想の当たりがこの軍になる
+  // 天下人を決める（12/1 庭師：安土城を最も多く押さえた軍）。q：軍の記号（n）。終わりの画面・エンドロール・予想の当たりがこの軍になる
   const L = (process.argv[3] || '').trim(); if (!/^[a-t]$/.test(L)) { console.log('q に軍の記号'); process.exit(1); }
   await api('PATCH', '/tk.json', { 's/end': { f: L, t: Date.UTC(2026, 10, 30, 14, 59, 59, 999), k: 'gm' }, 's/av': Date.now() }, tok);
   console.log('天下人：' + globalThis.TK_FNAME(L) + '軍');
@@ -321,7 +321,7 @@ else if (op === 'launch' || op === 'reset') {
   const DAY = 86400000, JST = 9 * 3600000, d = Math.floor((Date.now() + JST) / DAY) * DAY - JST, room = (process.argv[3] || '').trim(), m = (process.argv[4] || '').trim(), now = Date.now();
   if (!/^(all|[a-t])$/.test(room) || !m) { console.log('q（軍議）と h（文）を確かめてください'); process.exit(1); }
   const id = 'gm' + now.toString(36) + 'p' + Math.random().toString(36).slice(2, 10);
-  await api('PATCH', '/tk.json', { ['b/' + room + '/' + id]: { t: now, u: 'gm', n: 'なすP', m, g: true }, ['bp/' + room + '/' + id]: { t: now, u: 'gm', n: 'なすP', m, g: true, x: d + DAY } }, tok);
+  await api('PATCH', '/tk.json', { ['b/' + room + '/' + id]: { t: now, u: 'gm', n: '庭師', m, g: true }, ['bp/' + room + '/' + id]: { t: now, u: 'gm', n: '庭師', m, g: true, x: d + DAY } }, tok);
   console.log('書いてピン止めしました（24時まで）：' + room + '／' + m);
 } else if (op === 'gkcheck') {
   // 下剋上が効いているかの確かめ（11/29）：今日の下剋上の軍と、早取りの時間に下剋上の間隔（自軍の番は2分未満・全軍の時間は5分未満）で取れた回数
@@ -405,8 +405,8 @@ else if (op === 'launch' || op === 'reset') {
   const get = async p => JSON.parse(await api('GET', p, undefined, tok)), s = await get('/tk/s.json'), FN = globalThis.TK_FNAME, w = {}, now = Date.now();
   for (const room of ['all', ...'abcdefghijklmnopqrst']) { const v = (await get('/tk/bp/' + room + '.json')) || {}; for (const [i, e] of Object.entries(v)) if (!(e && e.x && e.x > now)) w['bp/' + room + '/' + i] = null; }   // 期限つきのピン（下剋上など）は、期限まで残す（11/27）
   for (const room of pinRooms(s)) {
-    w['bp/' + room + '/rule4000'] = { t: now, n: 'なすP', m: RULE4000, g: true };
-    if (s.ich && s.ich.u) w['bp/' + room + '/ich' + s.ich.d] = { t: now + 1, n: 'なすP', m: `お知らせ：きのうの一番槍は「${s.ich.n}」（${FN(s.ich.f)}軍）！ 1日で${s.ich.c}マスを取った。本日一日、名前に「一番槍」がつく。`, g: true };
+    w['bp/' + room + '/rule4000'] = { t: now, n: '庭師', m: RULE4000, g: true };
+    if (s.ich && s.ich.u) w['bp/' + room + '/ich' + s.ich.d] = { t: now + 1, n: '庭師', m: `お知らせ：きのうの一番槍は「${s.ich.n}」（${FN(s.ich.f)}軍）！ 1日で${s.ich.c}マスを取った。本日一日、名前に「一番槍」がつく。`, g: true };
   }
   if (s.end && s.end.k === 'half') w['s/end'] = null;
   w['s/av'] = now;   // 開いている画面を新しい版に読みなおさせる
@@ -582,8 +582,8 @@ async function endPins() {
   const m2 = '【お知らせ】軍議（この掲示板）は12月1日23時59分に閉じる。それまでは書きこめる。閉じたあとも、読むことはできる。';
   const w = {};
   for (const room of ['all', ...'abcdefghijklmnopqrst']) { const v = (await get('/tk/bp/' + room + '.json?shallow=true')) || {}; for (const i of Object.keys(v)) w['bp/' + room + '/' + i] = null; }
-  for (const room of pinRooms(s)) { w['bp/' + room + '/end1'] = { t: now + 2, u: 'gm', n: 'なすP', m: m1, g: true }; w['bp/' + room + '/end2'] = { t: now + 1, u: 'gm', n: 'なすP', m: m2, g: true }; }
-  w['b/all/gm' + now.toString(36) + 'end'] = { t: now, u: 'gm', n: 'なすP', m: m1, g: true };
+  for (const room of pinRooms(s)) { w['bp/' + room + '/end1'] = { t: now + 2, u: 'gm', n: '庭師', m: m1, g: true }; w['bp/' + room + '/end2'] = { t: now + 1, u: 'gm', n: '庭師', m: m2, g: true }; }
+  w['b/all/gm' + now.toString(36) + 'end'] = { t: now, u: 'gm', n: '庭師', m: m1, g: true };
   w['s/epin'] = now;
   await api('PATCH', '/tk.json', w, tok); console.log('終戦のピン：' + m1 + '／' + m2 + '（' + pinRooms(s).join(',') + '）');
 }
@@ -662,12 +662,12 @@ async function ensureKishu(force) {
   const HR = 3600000, MIN = 60000, DAY = 86400000, JST = 9 * HR, BAND = 160 * MIN, now = Date.now(), d = Math.floor((now + JST) / DAY) * DAY - JST, END = Date.UTC(2026, 10, 30, 14, 59, 59, 999);
   const get = async p => JSON.parse(await api('GET', p, undefined, tok)), FN = globalThis.TK_FNAME;
   if (now > END) return; const [have0, s, sd] = await Promise.all([get('/tk/kid/' + d + '.json'), get('/tk/s.json'), get('/tk/schd/' + d + '.json')]), have = have0 || {};
-  // 11/29 なすP：早取りの時間（番・全軍・決戦・決戦地のほうびの1時間）と奇襲の30分は重ねない。ふだんの時間（'-'）の中だけで始めて終わる
+  // 11/29 庭師：早取りの時間（番・全軍・決戦・決戦地のほうびの1時間）と奇襲の30分は重ねない。ふだんの時間（'-'）の中だけで始めて終わる
   const hs = (sd && sd.h) || '', xs = (sd && sd.x) || {}, free = t => { const h = Math.floor((t - d) / HR); return h >= 0 && h < 24 && hs[h] === '-' && !xs[h]; };
   if (Object.keys(have).length && !force) { console.log('今日の奇襲：もう決まっています（' + Object.keys(have).length + '回）'); return; }
   if (!s || !s.mg || (s.end && s.end.k !== 'half')) { console.log('今日の奇襲：三つ巴の前か、終わったあとなので、なし'); return; }
   const arm = Object.keys(s.mg).filter(L => s.mg[L] === L), pairs = []; for (const f of arm) for (const g of arm) if (f !== g) pairs.push([f, g]);
-  // 巻き返しの奇襲（11/27 なすP：北条にも楽しんでほしい）：一番小さい軍のマスが一番大きい軍の半分より少ない日は、
+  // 巻き返しの奇襲（11/27 庭師：北条にも楽しんでほしい）：一番小さい軍のマスが一番大きい軍の半分より少ない日は、
   //  朝（3番の枠 8:00〜10:10）と夜（7番の枠 18:40〜20:50）の2回、「一番小さい軍 → 一番大きい軍」にする。ほかの7回はくじのまま
   const sz = arm.slice().sort((x, y) => ((s.n || {})[x] || 0) - ((s.n || {})[y] || 0)), small = sz[0], big = sz[sz.length - 1];
   const catchup = arm.length > 1 && ((s.n || {})[small] || 0) * 2 < ((s.n || {})[big] || 0);
@@ -691,8 +691,8 @@ async function ensureKishu(force) {
 // 奇襲のお知らせ（その2軍の軍議に、始まる時刻 t で書いておく。遊ぶ画面は t が来るまで出さない）
 function kishuPosts(a, f, g) {
   const FN = globalThis.TK_FNAME, x = new Date(a + 1800000 + 9 * 3600000), hm = x.getUTCHours() + ':' + String(x.getUTCMinutes()).padStart(2, '0');
-  return { ['b/' + f + '/ki' + a + f]: { t: a, u: 'gm', n: 'なすP', m: `【奇襲】好機到来！ ${hm}まで、${FN(g)}軍のマスは1分で取れる。討て！`, g: true },
-    ['b/' + g + '/ki' + a + g]: { t: a, u: 'gm', n: 'なすP', m: `【奇襲】${FN(f)}軍が奇襲をしかけてきた！ ${hm}まで、敵は当軍のマスを1分で奪える。守れ！`, g: true } };
+  return { ['b/' + f + '/ki' + a + f]: { t: a, u: 'gm', n: '庭師', m: `【奇襲】好機到来！ ${hm}まで、${FN(g)}軍のマスは1分で取れる。討て！`, g: true },
+    ['b/' + g + '/ki' + a + g]: { t: a, u: 'gm', n: '庭師', m: `【奇襲】${FN(f)}軍が奇襲をしかけてきた！ ${hm}まで、敵は当軍のマスを1分で奪える。守れ！`, g: true } };
 }
 
 // 決戦地を国境の近くから選ぶ（11/26）：名所ごとに、まわり（名所のマスから5マス以内）にある軍のマスを数え、
@@ -718,7 +718,7 @@ async function pickKessen(d, force) {
 
 // 複数持ちの検査（11/26）：op multi と、毎日の処理（1時間ごと）から呼ぶ。go のときだけ「確実」の組の2つめ以降を止める
 async function multiCheck(go, days, fix) {
-  // 複数持ちの見回り（11/27 なすP：「自分に証拠があるアカウントだけ止める」）
+  // 複数持ちの見回り（11/27 庭師：「自分に証拠があるアカウントだけ止める」）
   //  同じ端末の指紋の組の中で、次のどちらかの「つながり」があるアカウントどうしを1つのかたまりと見る。
   //   ・ふだんの時間（早取りでない時間）に、5分以内に続けてマスを取ったことが、別々の時間に5回以上ある
   //   ・同じ家で、仕官した時刻の差が10分以内　・同じ名前（よくある名前はのぞく）

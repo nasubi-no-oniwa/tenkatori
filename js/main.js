@@ -100,12 +100,17 @@
     $('enRoll').textContent = t('roll_btn'); $('rollX').textContent = t('roll_skip'); $('enX').textContent = t('x_post'); $('enXi').textContent = t('x_img'); $('enMap').textContent = t('en_map');
     renderTitle(); if (scr === 'quiz') renderQ(); if (scr === 'game') { updateHud(); MP.kick(); if (selCell >= 0) showCell(selCell); }
   }
+  // 12/1：今日の23:59で完全に閉じる。閉じたあとはエンドロールだけ見られる。議（掲示板）と質問・要望は終戦のあと閉じる
+  const CLOSE_AT = Date.UTC(2026, 11, 1, 14, 59), closed = () => Date.now() >= CLOSE_AT;
+  function toTitle() { try { closePanel(); } catch (e) { } $('cell').hidden = true; $('endscr').hidden = true; show('title'); scene('title'); renderTitle(); }
   function renderTitle() {
     const ended = N.ended(), prep = !!(N.s && N.s.stop) && !ended;
     $('tClock').textContent = ended ? t('t_ended') : prep ? t('prep') + '　' + t('prep_note') : t('t_until', { t: TK.dur(TK.END - N.now()) });
     $('bStart').textContent = ended ? t('en_map') : prep ? t('prep') : N.me ? t('cont') : t('start');
     $('bStart').disabled = prep && !N.me; $('bWatch').hidden = (!!N.me && !prep) || ended;
     $('bRoll').hidden = !ended; $('bRoll').textContent = t('roll_btn');   // 12/1：終戦のあとは、タイトルからもエンドロールを見られる
+    $('bAsk').hidden = ended || closed();
+    if (closed()) { $('tClock').textContent = t('closed'); $('bStart').hidden = true; $('bWatch').hidden = true; $('bHow').hidden = true; $('bRoll').hidden = false; $('tPin').hidden = true; return; }
     const pin = N.s && N.s.pin; $('tPin').hidden = !pin; if (pin) $('tPin').innerHTML = '<b>' + esc(t('notice')) + '</b>' + esc(pin);
   }
 
@@ -170,7 +175,7 @@
     el.hidden = !txt; el.className = hot ? 'hot' : ''; if (txt && el.textContent !== txt) el.textContent = txt;
     $('pinBar').classList.toggle('low', !!txt);
   }
-  // 掲示板に出す、なすPからのお知らせ（時間割から作る。だれかが書きこむのではないので、時間どおりに出る）
+  // 掲示板に出す、庭師からのお知らせ（時間割から作る。だれかが書きこむのではないので、時間どおりに出る）
   const fsHM = ts => { const x = new Date(ts + 9 * 3600000); return x.getUTCHours() + ':' + String(x.getUTCMinutes()).padStart(2, '0'); };
   function sysPosts(room) {
     const d = N.dayStart(), hs = N.sched[d], now = N.now(), out = []; if (!hs) return out;
@@ -201,6 +206,7 @@
   }
   let wasReady = null;
   function tick() {
+    if (closed() && scr !== 'title' && !rollOn) { toTitle(); return; }
     if (scr === 'title') { renderTitle(); return; } if (scr !== 'game') return;
     if (!N.sched[N.dayStart()]) N.loadSched().then(x => { if (x) { fastBar(); refreshGlow(); updateKey(); setTimeout(updateHud, 1500); } }).catch(() => { }); fastBar();
     const tm = $('hudTimer');
@@ -302,6 +308,7 @@
   // ---------- 巻物（勢力・軍議・戦況・寝返り・その他） ----------
   let pKind = '', bdRoom = '', bdT = 0, bdLast = 0, bdSeen = new Set();
   function openPanel(kind, arg) {   // 下のボタンから開く画面だけ、一番上に広告の帯（data-ad）
+    if ((kind === 'board' || kind === 'ask') && N.ended()) return;   // 12/1：終戦のあと、議（掲示板）と質問・要望は閉じた
     pKind = kind; clearInterval(bdT); if (['power', 'sites', 'sched', 'board', 'log', 'defect', 'more'].includes(kind)) $('panel').dataset.ad = '1'; else delete $('panel').dataset.ad; const T = $('pTitle'), B = $('pBody'), F = $('pFoot'), TB = $('pTabs'); B.innerHTML = ''; F.innerHTML = ''; TB.innerHTML = ''; B.scrollTop = 0;
     const me = N.me;
     if (kind === 'power' || kind === 'sites' || kind === 'sched') {
@@ -387,7 +394,7 @@
     const p = $('panel'), was = p.hidden; p.hidden = false; if (was && G.gsap) { gsap.fromTo(p, { opacity: 0 }, { opacity: 1, duration: 0.2 }); gsap.fromTo('.pbox', { y: 60 }, { y: 0, duration: 0.35, ease: 'power3.out' }); }
   }
   function closePanel() { clearInterval(bdT); $('panel').hidden = true; delete $('panel').dataset.ad; pKind = ''; }
-  // 掲示板：新しい書きこみが一番上。なすPのお知らせ（時間割から作るもの）も同じ流れに混ぜる。ピン止めは一番上に固定
+  // 掲示板：新しい書きこみが一番上。庭師のお知らせ（時間割から作るもの）も同じ流れに混ぜる。ピン止めは一番上に固定
   const bdMsg = (e, room, now, pin) => { const f = TK.FI[e.f], d = document.createElement('div'); d.className = 'msg' + (e.g ? ' gm' : '') + (pin ? ' pin' : ''); d.innerHTML = `<div class="h">${pin ? '<em>📌</em>' : ''}${e.g ? '' : `<i style="background:${f ? f.col : '#999'}"></i>`}<b>${e.g ? esc(t('gm')) : esc(ichi(e.u) + TK.who(e.n, e.h, e.r))}</b>${!e.g && f && room === 'all' ? esc(TK.army(f)) : ''}<span>${esc(TK.ago(e.t, now))}</span></div><p>${esc(e.m)}</p>`; if (!e.sys) trMsg(d, e.m); return d; };
   // ---------- 掲示板の自動翻訳（11/26）：遊んでいる言語とちがう言語の書きこみは、元の文の下に訳を出す ----------
   //  無料の Google 翻訳の公開窓口 → だめなら MyMemory。訳はスマホに覚えておく（同じ文は訳しなおさない）
@@ -504,7 +511,7 @@
       requestAnimationFrame(() => { I.style.transition = `transform ${sec}s linear`; I.style.transform = `translateY(${-H2}px)`; });
       setTimeout(() => { if (!stop) finish(); }, sec * 1000 + 600);
     }
-    function finish() { R.hidden = true; rollOn = false; N.cells = real; MP.repaint(); $('rollIn').style.transition = 'none'; }
+    function finish() { R.hidden = true; rollOn = false; N.cells = real; MP.repaint(); $('rollIn').style.transition = 'none'; if (closed()) toTitle(); }
   }
   const endText = () => { if (N.peace()) return t('sh_peace'); const f = TK.FI[N.winners()[0]]; return t('sh_end', { name: N.winners().map(L => TK.fname(TK.FI[L])).join('・'), n: N.s.n[f.L] || 0 }); };
 
@@ -632,6 +639,6 @@
     try { if (!N.fake) { if ((N.store('tk_auth') || {}).rt) await Promise.race([N.loadMe(), sleep(6000)]); } else await N.loadMe(); } catch (e) { }
     renderTitle(); $('loading').classList.add('off'); setInterval(tick, 1000);
     const q = new URLSearchParams(location.search);
-    if (q.get('go') === 'map') enterGame(); else if (q.get('go') === 'quiz') startQuiz(); else if (q.get('go') === 'reveal') showReveal(TK.F[+(q.get('f') || 0)], 'new');
+    if (closed()) { } else if (q.get('go') === 'map') enterGame(); else if (q.get('go') === 'quiz') startQuiz(); else if (q.get('go') === 'reveal') showReveal(TK.F[+(q.get('f') || 0)], 'new');
   })();
 })(window);

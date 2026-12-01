@@ -74,12 +74,12 @@ export async function run(drv, log = console.log) {
   await no(post(A, 'a', { n: '与作', h: 'a', f: 'a', m: 'すぐもう一回' }), '30秒たつまで次は書けない');
   await no(post(B, 'a', { n: '太郎', h: 'b', f: 'b', m: 'しのびこむ' }), '他の陣営の軍議には書けない');
   ok(!(await drv.read('b/a', B)).ok, '他の陣営の軍議は読めない');
-  ok((await drv.read('b/a', A)).ok, '自分の陣営の軍議は読める');
-  await no(post(B, 'all', { n: 'なすP', h: 'b', f: 'b', m: '名前をいつわる' }), '名前をいつわって書けない');
+  ok(!(await drv.read('b/a', A)).ok, '12/1から：自分の陣営の軍議も読めない（管理人だけ）');
+  await no(post(B, 'all', { n: '庭師', h: 'b', f: 'b', m: '名前をいつわる' }), '名前をいつわって書けない');
   await no(post(B, 'all', { n: '太郎', h: 'b', f: 'b', m: 'あ'.repeat(101) }), '100文字をこえて書けない');
   await no(post(B, 'all', { n: '太郎', h: 'b', f: 'b', m: '管理人のふり', g: true }), '管理人の印はつけられない');
   await yes(post(B, 'all', { n: '太郎', h: 'b', f: 'b', m: 'よろしく' }), 'Bが全体の板に書く');
-  ok((await drv.read('b/all', E)).ok, '全体の板はだれでも読める');
+  ok(!(await drv.read('b/all', E)).ok, '12/1から：全体の板も読めない（管理人だけ）');
 
   log('4) 寝返り');
   const defect = (u, from, to, nm, h) => { const id = pid(); return drv.update({ ['u/' + u + '/f']: to, ['u/' + u + '/d']: SV, ['u/' + u + '/r']: true, ['u/' + u + '/l']: id, ['s/m/' + to]: INC(1), ['s/m/' + from]: INC(-1), ['log/' + id]: { t: SV, y: 'd', f: to, p: from, n: nm, h, r: true } }, u); };
@@ -88,7 +88,7 @@ export async function run(drv, log = console.log) {
   await yes(defect(A, 'a', 'd', '与作', 'a'), 'Aが、いちばん少ない武将（同じ数のうちの1人）へ寝返る');
   ok((await drv.read('u/' + A, A)).val.h === 'a', '名前の国は、最初に仕えた武将のまま');
   await no(defect(A, 'd', 'e', '与作', 'a'), '3日たつまで次は寝返れない');
-  ok(!(await drv.read('b/a', A)).ok && (await drv.read('b/d', A)).ok, '寝返ると、前の軍議は読めず、新しい軍議が読める');
+  ok(!(await drv.read('b/a', A)).ok && !(await drv.read('b/d', A)).ok, '12/1から：寝返っても、どの軍議も読めない');
   if (drv.advance) { await drv.advance(3 * 24 * 3600 * 1000 + 1000); await yes(defect(A, 'd', 'e', '与作', 'a'), '3日たつと、また寝返れる'); }
   // 三つ巴（11/24）：寝返りの受付をやめたら、だれも寝返れない
   { const N2 = await drv.user('N2'); await yes(join(N2, 'b', '古参'), '古参が武田に仕える'); await age(N2); await drv.admin({ ['u/' + N2 + '/j']: 1, 's/nodf': true });
@@ -106,7 +106,7 @@ export async function run(drv, log = console.log) {
     await yes(join(M4, 'k', '斎藤の者'), '軍の家（斎藤）にはそのまま仕えられる');
     await drv.admin({ 's/mg': null }); }
 
-  log('5) なすPへの質問・いま開いている人');
+  log('5) 庭師への質問・いま開いている人');
   const ask = (u, m) => drv.update({ ['u/' + u + '/a']: SV, ['ask/' + pid()]: { t: SV, u, m, l: 'ja', x: '', n: '武田の太郎' } }, u);
   await yes(ask(B, 'ランキングがほしいです'), '質問を送れる');
   await no(ask(B, 'すぐもう一回'), '1分たつまで次は送れない');
@@ -290,7 +290,7 @@ export async function run(drv, log = console.log) {
   log('6e) ピン止め（管理人だけが書ける。読めるのは掲示板と同じ人）');
   {
     const P1 = await drv.user('P6e'); await yes(join(P1, 'b', '読む人'), '武田に仕える');
-    await drv.admin({ 'bp/all/PINtest0001': { t: 1, n: 'なすP', m: '全体のピン', g: true }, 'bp/a/PINtest0002': { t: 1, n: 'なすP', m: '織田のピン', g: true } });
+    await drv.admin({ 'bp/all/PINtest0001': { t: 1, n: '庭師', m: '全体のピン', g: true }, 'bp/a/PINtest0002': { t: 1, n: '庭師', m: '織田のピン', g: true } });
     ok((await drv.read('bp/all', P1)).ok, '全体のピン止めはだれでも読める');
     ok(!(await drv.read('bp/a', P1)).ok, 'ほかの陣営のピン止めは読めない');
     await no(drv.update({ 'bp/all/PINtest0003': { t: SV, n: 'にせ', m: 'ピンにしたい', g: true } }, P1), 'ふつうの人はピン止めできない');
@@ -381,6 +381,6 @@ export async function run(drv, log = console.log) {
   await no(post(E, 'all', { n: '四郎', h: 'c', f: 'c', m: 'おつかれさま' }), '天下統一から24時間たったら、掲示板に書けない');
   await drv.admin({ 's/end/t': SV });
   await yes(post(E, 'all', { n: '四郎', h: 'c', f: 'c', m: 'おつかれさま' }), '天下統一から24時間たつまでは、掲示板に書ける');
-  ok((await drv.read('b/all', E)).ok, '封鎖のあとも読める');
+  ok(!(await drv.read('b/all', E)).ok, '12/1から：封鎖のあとは読めない');
   return { pass, fail };
 }

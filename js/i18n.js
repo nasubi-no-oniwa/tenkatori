@@ -19,7 +19,7 @@
     cont: ['戦場へもどる', 'Return to the field', '回到戰場', '전장으로 돌아가기'],
     watch: ['地図だけ見る', 'Just view the map', '只看地圖', '지도만 보기'],
     how: ['遊び方', 'How to play', '玩法', '플레이 방법'],
-    askbtn: ['なすPへの質問・要望', 'Questions & requests to NasuP', '給NasuP的提問・建議', 'NasuP에게 질문·요청'],
+    askbtn: ['庭師への質問・要望', 'Questions & requests to Niwashi', '給Niwashi的提問・建議', 'Niwashi에게 질문·요청'],
     t_until: ['終戦まで あと{t}', '{t} until the war ends', '距離終戰還有{t}', '종전까지 {t}'],
     t_ended: ['戦は終わりました', 'The war is over', '戰爭已經結束', '전쟁이 끝났습니다'],
     d: ['{n}日', '{n}d ', '{n}天', '{n}일 '], h: ['{n}時間', '{n}h ', '{n}小時', '{n}시간 '], mi: ['{n}分', '{n}m', '{n}分', '{n}분'],
@@ -73,7 +73,7 @@
     why_castle: ['天守閣は、だれにも奪えません', 'A castle can never be taken', '天守閣誰也奪不走', '천수각은 누구도 빼앗을 수 없습니다'],
     why_far: ['自軍の領地のとなりではありません', 'Not next to your side\'s land', '不在我方領地旁邊', '아군 영지 옆이 아닙니다'],
     why_wait: ['次の一手まで あと{t}', 'Next move in {t}', '距離下一手還有{t}', '다음 수까지 {t}'],
-    why_end: ['戦は終わりました', 'The war is over', '戰爭已經結束', '전쟁이 끝났습니다'], why_stop: ['いま、なすPが戦を止めています', 'NasuP has paused the war for now', 'NasuP暫時停止了戰事', '지금 NasuP가 전쟁을 멈췄습니다'],
+    why_end: ['戦は終わりました', 'The war is over', '戰爭已經結束', '전쟁이 끝났습니다'], why_stop: ['いま、庭師が戦を止めています', 'Niwashi has paused the war for now', 'Niwashi暫時停止了戰事', '지금 Niwashi가 전쟁을 멈췄습니다'],
     why_nome: ['仕官すると、マスを取れます', 'Enlist to take tiles', '出仕後才能拿格子', '출사하면 칸을 차지할 수 있습니다'],
     tk_title: ['{p}の一マスを奪った！', 'You seized a tile in {p}!', '奪下了{p}的一格！', '{p}의 한 칸을 빼앗았다!'],
     tk_titlew: ['{p}の一マスを手に入れた！', 'You took a tile in {p}!', '拿下了{p}的一格！', '{p}의 한 칸을 차지했다!'],
@@ -81,7 +81,7 @@
     tk_count: ['{name}軍　{n}マス（{r}位）', '{name}\'s army: {n} tiles (#{r})', '{name}軍　{n}格（第{r}名）', '{name}군　{n}칸 ({r}위)'],
     tk_next: ['次の一手は {t}', 'Next move at {t}', '下一手在 {t}', '다음 수는 {t}'],
     tk_back: ['地図にもどる', 'Back to the map', '回到地圖', '지도로 돌아가기'],
-    banned: ['このアカウントは、複数アカウントの疑いで止められています。まちがいの場合は、タイトルの「なすPへの質問・要望」から知らせてください。', 'This account has been suspended (suspected multiple accounts). If this is a mistake, please tell us via “Questions & requests to NasuP” on the title screen.', '此帳號因疑似多重帳號已被停用。如有誤，請從標題畫面的「給NasuP的提問・建議」告訴我們。', '이 계정은 다중 계정 의심으로 정지되었습니다. 잘못된 경우 타이틀 화면의 「NasuP에게 질문·요청」으로 알려 주세요.'],
+    banned: ['このアカウントは、複数アカウントの疑いで止められています。まちがいの場合は、タイトルの「庭師への質問・要望」から知らせてください。', 'This account has been suspended (suspected multiple accounts). If this is a mistake, please tell us via “Questions & requests to Niwashi” on the title screen.', '此帳號因疑似多重帳號已被停用。如有誤，請從標題畫面的「給Niwashi的提問・建議」告訴我們。', '이 계정은 다중 계정 의심으로 정지되었습니다. 잘못된 경우 타이틀 화면의 「Niwashi에게 질문·요청」으로 알려 주세요.'],
     tk_fail: ['先をこされました。地図を読みなおしました。', 'Someone moved first. The map has been refreshed.', '被搶先了。已重新讀取地圖。', '선수를 빼앗겼습니다. 지도를 다시 불러왔습니다.'],
     net_err: ['通信に失敗しました。少し待ってから、もう一度ためしてください。', 'Connection failed. Please wait a moment and try again.', '連線失敗。請稍候再試一次。', '통신에 실패했습니다. 잠시 후 다시 시도해 주세요.'],
     pw_half: ['天下統一まで（毎日24時に4000マス）', 'To unify the realm (4,000 tiles at midnight)', '距離統一天下（每天24點時4000格）', '천하통일까지 (매일 24시에 4000칸)'],
@@ -166,6 +166,7 @@
     // エンドロール（11/25）
     roll_wait: ['エンドロール作成中… あと{n}秒', 'Making the end credits… {n}s left', '片尾製作中… 還有{n}秒', '엔딩 크레딧 제작 중… {n}초 남음'],
     roll_soon: ['エンドロール作成中… まもなく完成', 'Making the end credits… almost done', '片尾製作中… 即將完成', '엔딩 크레딧 제작 중… 곧 완성'],
+    closed: ['この戦は幕を閉じました。エンドロールだけ見られます', 'This war is over. Only the end credits remain', '這場戰爭已經落幕，只能觀看片尾', '이 전쟁은 막을 내렸습니다. 엔딩 크레딧만 볼 수 있습니다'],
     roll_btn: ['エンドロールを見る', 'Watch the end credits', '觀看片尾', '엔딩 크레딧 보기'], roll_skip: ['とばす', 'Skip', '略過', '건너뛰기'],
     roll_date: ['{m}月{d}日 {h}時', '{m}/{d} {h}:00', '{m}月{d}日 {h}點', '{m}월 {d}일 {h}시'], roll_mitsu: ['三つ巴', 'Three-way war', '三分天下', '삼파전'],
     roll_win: ['天下人', 'Ruler of the realm', '天下人', '천하인'], roll_armies: ['三つ巴の三軍', 'The three armies', '三分天下的三軍', '삼파전의 세 군'],
@@ -200,8 +201,8 @@
     sy_ki_def: ['【奇襲】{army}が奇襲をしかけてきた！ {b}まで、敵は当軍のマスを1分で奪える。守れ！', '[Surprise attack] {army} has launched a surprise attack! Until {b} they can take our tiles every minute. Defend!', '【奇襲】{army}發動奇襲！到{b}為止，敵軍每1分鐘可奪本軍的格子。守住！', '[기습] {army}이(가) 기습해 왔다! {b}까지 적은 우리 칸을 1분에 빼앗을 수 있다. 지켜라!'],
     hud_ki: ['奇襲で次の一手まで', 'Next raid move in', '奇襲下一步還有', '기습 다음 수까지'],
     fp_block: ['この端末では、少し前に別の名前で仕官した記録があります。前のアカウントで続けてください。（{m}分たつと、この端末でも新しく仕官できます）', 'This device enlisted under another name a moment ago. Please continue with that account. (You can enlist anew on this device in {m} min.)', '這台裝置不久前已用其他名字仕官。請用之前的帳號繼續。（{m}分鐘後才能在這台裝置重新仕官）', '이 기기에서는 조금 전에 다른 이름으로 사관한 기록이 있습니다. 이전 계정으로 계속해 주세요. ({m}분 후 이 기기에서도 새로 사관할 수 있습니다)'],
-    gm: ['なすP', 'NasuP', 'NasuP', 'NasuP'], notice: ['なすPより', 'From NasuP', 'NasuP的公告', 'NasuP의 알림'],
-    follow: ['新作を毎日出してます　𝕏 なすPをフォロー', 'New games every day — follow NasuP on 𝕏', '每天推出新作　在𝕏追蹤NasuP', '매일 신작을 냅니다　𝕏 NasuP 팔로우'],
+    gm: ['庭師', 'Niwashi', 'Niwashi', 'Niwashi'], notice: ['庭師より', 'From Niwashi', 'Niwashi的公告', 'Niwashi의 알림'],
+    follow: ['新作を毎日出してます　𝕏 庭師をフォロー', 'New games every day — follow Niwashi on 𝕏', '每天推出新作　在𝕏追蹤Niwashi', '매일 신작을 냅니다　𝕏 Niwashi 팔로우'],
   };
   TK.t = function (k, v) { let s = TK.L(S[k] || [k]); if (v) for (const key in v) s = s.split('{' + key + '}').join(v[key]); return s; };
   // 国の名前（韓国語の読み）
