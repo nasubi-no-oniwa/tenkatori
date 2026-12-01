@@ -175,7 +175,7 @@
     el.hidden = !txt; el.className = hot ? 'hot' : ''; if (txt && el.textContent !== txt) el.textContent = txt;
     $('pinBar').classList.toggle('low', !!txt);
   }
-  // 掲示板に出す、庭師からのお知らせ（時間割から作る。だれかが書きこむのではないので、時間どおりに出る）
+  // 掲示板に出す、ニワ師からのお知らせ（時間割から作る。だれかが書きこむのではないので、時間どおりに出る）
   const fsHM = ts => { const x = new Date(ts + 9 * 3600000); return x.getUTCHours() + ':' + String(x.getUTCMinutes()).padStart(2, '0'); };
   function sysPosts(room) {
     const d = N.dayStart(), hs = N.sched[d], now = N.now(), out = []; if (!hs) return out;
@@ -394,7 +394,7 @@
     const p = $('panel'), was = p.hidden; p.hidden = false; if (was && G.gsap) { gsap.fromTo(p, { opacity: 0 }, { opacity: 1, duration: 0.2 }); gsap.fromTo('.pbox', { y: 60 }, { y: 0, duration: 0.35, ease: 'power3.out' }); }
   }
   function closePanel() { clearInterval(bdT); $('panel').hidden = true; delete $('panel').dataset.ad; pKind = ''; }
-  // 掲示板：新しい書きこみが一番上。庭師のお知らせ（時間割から作るもの）も同じ流れに混ぜる。ピン止めは一番上に固定
+  // 掲示板：新しい書きこみが一番上。ニワ師のお知らせ（時間割から作るもの）も同じ流れに混ぜる。ピン止めは一番上に固定
   const bdMsg = (e, room, now, pin) => { const f = TK.FI[e.f], d = document.createElement('div'); d.className = 'msg' + (e.g ? ' gm' : '') + (pin ? ' pin' : ''); d.innerHTML = `<div class="h">${pin ? '<em>📌</em>' : ''}${e.g ? '' : `<i style="background:${f ? f.col : '#999'}"></i>`}<b>${e.g ? esc(t('gm')) : esc(ichi(e.u) + TK.who(e.n, e.h, e.r))}</b>${!e.g && f && room === 'all' ? esc(TK.army(f)) : ''}<span>${esc(TK.ago(e.t, now))}</span></div><p>${esc(e.m)}</p>`; if (!e.sys) trMsg(d, e.m); return d; };
   // ---------- 掲示板の自動翻訳（11/26）：遊んでいる言語とちがう言語の書きこみは、元の文の下に訳を出す ----------
   //  無料の Google 翻訳の公開窓口 → だめなら MyMemory。訳はスマホに覚えておく（同じ文は訳しなおさない）

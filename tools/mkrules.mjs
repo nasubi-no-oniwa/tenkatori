@@ -13,7 +13,7 @@
 //   log/{番号}          : { t, y：'t' 取った／'d' 寝返った／'f' 同時に攻めこんで敗れた, c：マス, f：新しい持ち主, p：前の持ち主, n：名前, h, r, u：匿名ID, k：この一手で占領した名所, x：この一手で占領をくずした名所 }
 //   b/{板}/{番号}       : 掲示板 { t, u, n, h, r, f, m, g：管理人 }   板は all（全体）と a〜t（陣営ごと。その陣営の人だけ読み書きできる）
 //   sch/schd           : 早取りの時間割（下を見る）　rc/rg/rice：兵糧集め（下を見る）
-//   ask/{番号}          : 庭師への質問・要望（管理人だけ読める）   on/{匿名ID}：いま開いている人   ban/{匿名ID}：書きこめなくした人
+//   ask/{番号}          : ニワ師への質問・要望（管理人だけ読める）   on/{匿名ID}：いま開いている人   ban/{匿名ID}：書きこめなくした人
 //  管理のかぎは Fairies' Tower・エンピツライフと同じ（ft_admin/key・ft_admins）
 import fs from 'fs';
 const END = Date.UTC(2026, 10, 30, 14, 59, 59, 999);          // 2026-11-30 23:59:59（日本時間）
@@ -111,7 +111,7 @@ tk.k = { '.read': false, '.write': false };
   // 早取り（11/17）：sch/{1時間の始まり} = { a：始まりの時刻, f：番の武将（* は全陣営） }。番の陣営は2分、全陣営の時間は5分で1マス
   const Q = "newData.parent().child('q').val()", S = `root.child('tk/sch/' + ${Q})`;
   // 下剋上（11/27から）：gk/{その日の0時}＝その日の下剋上の軍。その軍は早取りが半分（2分→1分・5分→2分半）。その日かは qd（今日の0時）で確かめる
-  // 11/30 庭師：下剋上は22時（日本時間）まで。そこからは全軍2分
+  // 11/30 ニワ師：下剋上は22時（日本時間）まで。そこからは全軍2分
   const GK = `(now < ${Date.UTC(2026, 10, 30, 13)} && newData.parent().child('qd').isString() && root.child('tk/gk/' + newData.parent().child('qd').val()).val() === newData.parent().child('f').val()`
     + ` && root.child('tk/schd/' + newData.parent().child('qd').val() + '/r').val() <= now && now < root.child('tk/schd/' + newData.parent().child('qd').val() + '/r').val() + 86400000)`;
   const FAST = `(newData.parent().child('q').isString() && ${S}.child('a').isNumber() && now >= ${S}.child('a').val() && now < ${S}.child('a').val() + 3600000`
@@ -287,7 +287,7 @@ tk.schd = { '.write': ADMIN, $d: { '.read': "data.child('r').val() <= now" } };
     },
   };
 }
-// ---------- 庭師への質問・要望（1人1分に1回まで。終わったあとも送れる） ----------
+// ---------- ニワ師への質問・要望（1人1分に1回まで。終わったあとも送れる） ----------
 tk.ask = {
   '.read': ADMIN, '.indexOn': ['t'],
   $id: {

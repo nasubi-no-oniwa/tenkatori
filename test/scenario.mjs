@@ -75,7 +75,7 @@ export async function run(drv, log = console.log) {
   await no(post(B, 'a', { n: '太郎', h: 'b', f: 'b', m: 'しのびこむ' }), '他の陣営の軍議には書けない');
   ok(!(await drv.read('b/a', B)).ok, '他の陣営の軍議は読めない');
   ok(!(await drv.read('b/a', A)).ok, '12/1から：自分の陣営の軍議も読めない（管理人だけ）');
-  await no(post(B, 'all', { n: '庭師', h: 'b', f: 'b', m: '名前をいつわる' }), '名前をいつわって書けない');
+  await no(post(B, 'all', { n: 'ニワ師', h: 'b', f: 'b', m: '名前をいつわる' }), '名前をいつわって書けない');
   await no(post(B, 'all', { n: '太郎', h: 'b', f: 'b', m: 'あ'.repeat(101) }), '100文字をこえて書けない');
   await no(post(B, 'all', { n: '太郎', h: 'b', f: 'b', m: '管理人のふり', g: true }), '管理人の印はつけられない');
   await yes(post(B, 'all', { n: '太郎', h: 'b', f: 'b', m: 'よろしく' }), 'Bが全体の板に書く');
@@ -106,7 +106,7 @@ export async function run(drv, log = console.log) {
     await yes(join(M4, 'k', '斎藤の者'), '軍の家（斎藤）にはそのまま仕えられる');
     await drv.admin({ 's/mg': null }); }
 
-  log('5) 庭師への質問・いま開いている人');
+  log('5) ニワ師への質問・いま開いている人');
   const ask = (u, m) => drv.update({ ['u/' + u + '/a']: SV, ['ask/' + pid()]: { t: SV, u, m, l: 'ja', x: '', n: '武田の太郎' } }, u);
   await yes(ask(B, 'ランキングがほしいです'), '質問を送れる');
   await no(ask(B, 'すぐもう一回'), '1分たつまで次は送れない');
@@ -290,7 +290,7 @@ export async function run(drv, log = console.log) {
   log('6e) ピン止め（管理人だけが書ける。読めるのは掲示板と同じ人）');
   {
     const P1 = await drv.user('P6e'); await yes(join(P1, 'b', '読む人'), '武田に仕える');
-    await drv.admin({ 'bp/all/PINtest0001': { t: 1, n: '庭師', m: '全体のピン', g: true }, 'bp/a/PINtest0002': { t: 1, n: '庭師', m: '織田のピン', g: true } });
+    await drv.admin({ 'bp/all/PINtest0001': { t: 1, n: 'ニワ師', m: '全体のピン', g: true }, 'bp/a/PINtest0002': { t: 1, n: 'ニワ師', m: '織田のピン', g: true } });
     ok((await drv.read('bp/all', P1)).ok, '全体のピン止めはだれでも読める');
     ok(!(await drv.read('bp/a', P1)).ok, 'ほかの陣営のピン止めは読めない');
     await no(drv.update({ 'bp/all/PINtest0003': { t: SV, n: 'にせ', m: 'ピンにしたい', g: true } }, P1), 'ふつうの人はピン止めできない');
